@@ -19,9 +19,9 @@
 # THE SOFTWARE.
 #
 
-import pkg_resources
+from importlib.metadata import version
 
-__version__ = pkg_resources.require("slimta")[0].version
+__version__ = version("slimta")
 
 
 # vim:et:fdm=marker:sts=4:sw=4:ts=4

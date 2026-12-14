@@ -25,6 +25,7 @@ import sys
 import subprocess
 from string import Template
 from argparse import ArgumentParser
+from importlib.resources import files
 
 from . import __version__
 from .helpers import is_running_as_admin
@@ -45,9 +46,8 @@ def _try_config_copy(etc_dir, conf_file, force):
     final_path = os.path.join(etc_dir, conf_file)
     if not _confirm_overwrite(final_path, force):
         return
-    from pkg_resources import resource_string
-    resource_name = 'etc/{0}.sample'.format(conf_file)
-    contents = resource_string('slimta.app', resource_name)
+    resource_name = '{0}.sample'.format(conf_file)
+    contents = files('slimta.app').joinpath('etc', resource_name).read_bytes()
     contents = contents.replace(b'slimta.yaml.sample', b'slimta.yaml')
     contents = contents.replace(b'logging.yaml.sample', b'logging.yaml')
     with open(final_path, 'wb') as f:
@@ -77,11 +77,9 @@ def _setup_configs(parser, args):
 
 
 def _setup_inits(parser, args):
-    from pkg_resources import resource_string
-    resource_name = 'etc/init-{0}.tmpl'.format(args.type)
-    template_str = resource_string('slimta.app', resource_name)
-    if isinstance(template_str, bytes):
-        template_str = template_str.decode('ascii')
+    resource_name = 'init-{0}.tmpl'.format(args.type)
+    template = files('slimta.app').joinpath('etc', resource_name)
+    template_str = template.read_text('ascii')
     tmpl = Template(template_str)
     pid_file = os.path.join(args.pid_dir, '{0}.pid'.format(args.name))
     contents = tmpl.safe_substitute(service_name=args.name,
